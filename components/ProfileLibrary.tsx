@@ -2,6 +2,7 @@ import Link from "next/link";
 import { articles } from "@/content/articles";
 import { education, experience } from "@/content/resume";
 import { signOut } from "@/lib/subscribers";
+import { ScrollToProfile } from "@/components/ScrollToProfile";
 
 const tabs = [
   { id: "resume", label: "Resume" },
@@ -26,7 +27,8 @@ export function ProfileLibrary({ tab, note }: { tab: string; note?: string }) {
   const selected = active === "notes" && note ? notes.find((item) => item.slug === note) : undefined;
 
   return (
-    <section className="mt-16">
+    <section id="profile-sections" className="mt-16 scroll-mt-4">
+      <ScrollToProfile marker={`${active}:${note ?? ""}`} />
       <div className="flex flex-wrap items-end justify-between gap-4 border-t border-line pt-6">
         <nav className="flex gap-6" aria-label="Profile sections">
           {tabs.map((item) => {
@@ -35,6 +37,7 @@ export function ProfileLibrary({ tab, note }: { tab: string; note?: string }) {
               <Link
                 key={item.id}
                 href={item.id === "resume" ? "/" : `/?tab=${item.id}`}
+                scroll={false}
                 className={`border-b-2 pb-2 text-sm tracking-wide ${
                   selectedTab ? "border-forest text-forest" : "border-transparent text-muted hover:text-ink"
                 }`}
@@ -100,7 +103,7 @@ function Notes({
   if (selected) {
     return (
       <article className="mt-10">
-        <Link href="/?tab=notes" className="text-sm text-muted underline-offset-4 hover:underline">
+        <Link href="/?tab=notes" scroll={false} className="text-sm text-muted underline-offset-4 hover:underline">
         &larr; Back to Notes List
         </Link>
         <p className="mt-6 text-xs tracking-[0.14em] text-muted uppercase">{formatDate(selected.date)}</p>
@@ -121,7 +124,7 @@ function Notes({
       <ul className="mt-6 divide-y divide-line border-y border-line">
         {notes.map((article) => (
           <li key={article.slug}>
-            <Link href={`/?tab=notes&note=${article.slug}`} className="block py-5">
+            <Link href={`/?tab=notes&note=${article.slug}`} scroll={false} className="block py-5">
               <p className="text-xs tracking-[0.14em] text-muted uppercase">{formatDate(article.date)}</p>
               <h3 className="mt-1 font-serif text-2xl text-ink">{article.title}</h3>
               <p className="mt-2 line-clamp-2 text-sm leading-6 text-ink/80">{article.body.split("\n\n")[0]}</p>

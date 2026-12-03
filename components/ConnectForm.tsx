@@ -10,57 +10,82 @@ const fieldClass =
 export function ConnectForm({ notice }: { notice?: string }) {
   const [lookup, lookupAction, lookupPending] = useActionState<UnlockState, FormData>(unlock, null);
 
-  if (lookup?.kind === "unknown") {
-    return <RequestForm email={lookup.email} />;
-  }
-
   return (
-    <form action={lookupAction} className="space-y-4">
-      <p className="max-w-prose text-sm leading-6 text-muted">
-        If you are already a connection, use your email to unlock the content
+    <div className="space-y-6">
+      <p className="flex flex-col items-center gap-3 text-center text-sm tracking-wide text-forest">
+        <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-current bg-transparent">
+          <LockIcon />
+        </span>
+        Locked Content
       </p>
-      {notice === "invalid" ? (
-        <p className="text-sm text-muted" role="status">
-          That sign-in link is invalid or has expired. Enter your email to request a new one.
-        </p>
-      ) : null}
-      {lookup?.kind === "login_sent" ? (
-        <p className="text-sm text-ink" role="status">
-          An email with a login link has been sent to you.
-        </p>
-      ) : null}
-      {lookup?.kind === "pending" ? (
-        <p className="text-sm text-ink" role="status">
-          Your connection request is pending. Come back later or contact Tiziana.
-        </p>
-      ) : null}
-      {lookup?.kind === "error" ? (
-        <p className="text-sm text-accent" role="alert">
-          {lookup.message}
-        </p>
-      ) : null}
-      <div className="flex gap-2">
-        <label htmlFor="unlock-email" className="sr-only">
-          Email
-        </label>
-        <input
-          id="unlock-email"
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          placeholder="Email"
-          className={`${fieldClass} min-w-0 flex-1`}
-        />
-        <button
-          type="submit"
-          disabled={lookupPending}
-          className="shrink-0 bg-accent px-5 py-2.5 text-sm tracking-wide text-white transition hover:bg-accent-deep disabled:opacity-60"
-        >
-          {lookupPending ? "Checking…" : "Unlock"}
-        </button>
-      </div>
-    </form>
+      {lookup?.kind === "unknown" ? (
+        <RequestForm email={lookup.email} />
+      ) : (
+        <form action={lookupAction} className="space-y-4">
+          <p className="max-w-prose text-sm leading-6 text-muted">
+            If you are already a connection, use your email to unlock the content
+          </p>
+          {notice === "invalid" ? (
+            <p className="text-sm text-muted" role="status">
+              That sign-in link is invalid or has expired. Enter your email to request a new one.
+            </p>
+          ) : null}
+          {lookup?.kind === "login_sent" ? (
+            <p className="text-sm text-ink" role="status">
+              An email with a login link has been sent to you.
+            </p>
+          ) : null}
+          {lookup?.kind === "pending" ? (
+            <p className="text-sm text-ink" role="status">
+              Your connection request is pending. Come back later or contact Tiziana.
+            </p>
+          ) : null}
+          {lookup?.kind === "error" ? (
+            <p className="text-sm text-accent" role="alert">
+              {lookup.message}
+            </p>
+          ) : null}
+          <div className="flex gap-2">
+            <label htmlFor="unlock-email" className="sr-only">
+              Email
+            </label>
+            <input
+              id="unlock-email"
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="Email"
+              className={`${fieldClass} min-w-0 flex-1`}
+            />
+            <button
+              type="submit"
+              disabled={lookupPending}
+              className="shrink-0 bg-accent px-5 py-2.5 text-sm tracking-wide text-white transition hover:bg-accent-deep disabled:opacity-60"
+            >
+              {lookupPending ? "Checking…" : "Unlock"}
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}
+
+function LockIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      className="h-6 w-6"
+      aria-hidden="true"
+    >
+      <rect x="5" y="11" width="14" height="10" rx="1.5" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </svg>
   );
 }
 
