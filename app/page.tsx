@@ -2,8 +2,7 @@ import { Suspense } from "react";
 import Image from "next/image";
 import { connection } from "next/server";
 import { ConnectForm } from "@/components/ConnectForm";
-import { articles } from "@/content/articles";
-import { signOut } from "@/lib/subscribers";
+import { ProfileLibrary } from "@/components/ProfileLibrary";
 import { getVisitor } from "@/lib/session";
 
 export default function Home({ searchParams }: PageProps<"/">) {
@@ -63,30 +62,9 @@ async function ProfileAccess({
   ]);
 
   if (visitor) {
-    return (
-      <section className="mt-16">
-        <div className="flex items-baseline justify-between gap-4 border-t border-line pt-8">
-          <h2 className="font-serif text-3xl">Notes</h2>
-          <form action={signOut}>
-            <button type="submit" className="text-sm text-muted underline-offset-4 hover:underline">
-              Sign out
-            </button>
-          </form>
-        </div>
-        <div className="mt-10 space-y-12">
-          {articles.map((article) => (
-            <article key={article.title}>
-              <h3 className="font-serif text-2xl">{article.title}</h3>
-              {article.body.split("\n\n").map((paragraph) => (
-                <p key={paragraph.slice(0, 24)} className="mt-4 leading-7 text-ink/90">
-                  {paragraph}
-                </p>
-              ))}
-            </article>
-          ))}
-        </div>
-      </section>
-    );
+    const tab = typeof query.tab === "string" ? query.tab : "resume";
+    const note = typeof query.note === "string" ? query.note : undefined;
+    return <ProfileLibrary tab={tab} note={note} />;
   }
 
   return (

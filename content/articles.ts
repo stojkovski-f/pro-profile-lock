@@ -1,5 +1,7 @@
 export const articles = [
   {
+    slug: "what-recycling-actually-recovers",
+    date: "2025-06-18",
     title: "What recycling actually recovers",
     body: `Plastic recycling is often described as a loop. For most polymers it is a narrowing path. A bottle, a film, or a car part is a recipe: a base polymer plus pigments, fillers, stabilizers, and sometimes several layers bonded together. Collection can gather the object. Sorting can guess the main resin. Washing can remove some dirt. What comes out the other end is rarely the same material that went in.
 
@@ -8,6 +10,8 @@ Mechanical recycling melts and reshapes plastic. Heat and shear shorten polymer 
 Chemical recycling breaks polymers back toward monomers or fuels. It can handle some streams that mechanical lines reject, but it needs energy, clean enough feedstock, and a plant that actually runs. A claim of recyclability means little if the local system cannot sort, sell, and reprocess that specific grade. The useful question is not whether a polymer can be recycled in principle. It is which fraction is recovered, at what quality, and into which next product.`,
   },
   {
+    slug: "polymer-choice-in-industrial-products",
+    date: "2025-11-04",
     title: "Polymer choice in industrial products",
     body: `Industry does not buy “plastic.” It buys a property at a price: stiffness, clarity, a barrier to oxygen, heat resistance, or the ability to survive a production line. Polyethylene film keeps food dry and cheap to ship. Polypropylene hinges flex millions of times. Polycarbonate holds a clear window under impact. Engineering grades in cars and electronics replace metal when weight, corrosion, or a complex shape matters more than the familiarity of steel.
 
@@ -16,6 +20,8 @@ Those choices are commercial before they are environmental. A resin wins when it
 The useful work sits in that gap: keep the performance commercial users already pay for, and change the polymer, the additive, or the product structure so the environmental cost drops without asking the factory to start over. Better commercial use is the condition for a lower impact. A material that cannot be processed, certified, and sold will not replace the one that can.`,
   },
   {
+    slug: "cost-scale-and-lower-impact",
+    date: "2026-03-12",
     title: "Cost, scale, and lower impact",
     body: `The economics of polymers are scale economics. Virgin resin is the output of huge plants that run continuously. Recycled resin is the output of many smaller, messier streams. When oil and gas are cheap, virgin material can undercut a recycler who has to collect, sort, and still hit a specification. When brand owners or regulators require recycled content, demand can appear before supply is stable, and prices jump.
 
