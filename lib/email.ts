@@ -58,12 +58,13 @@ export async function sendApprovalRequest(input: {
 
 export async function sendAcceptanceEmail(email: string, loginToken: string) {
   const link = `${appUrl()}/auth/verify?token=${encodeURIComponent(loginToken)}`;
+  const website = "https://tizianafuoco.com";
   const text = [
     "Tiziana has accepted the connection and now you can browse their full profile. You can view it already by following this link:",
     "",
     link,
     "",
-    "The link expires in 24 hours. If it expires, just visit her website to request a new one.",
+    "The link expires in 24 hours. If it expires, just visit " + website + " to request a new one.",
   ].join("\n");
 
   await send(email, "Tiziana has accepted your connection", text);
