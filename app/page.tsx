@@ -1,69 +1,97 @@
+import { Suspense } from "react";
 import Image from "next/image";
+import { connection } from "next/server";
+import { ConnectForm } from "@/components/ConnectForm";
+import { articles } from "@/content/articles";
+import { signOut } from "@/lib/subscribers";
+import { getVisitor } from "@/lib/session";
 
-export default function Home() {
+export default function Home({ searchParams }: PageProps<"/">) {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="mx-auto w-full max-w-2xl px-6 py-16 sm:py-24">
+      <header>
+        <p className="text-xs tracking-[0.22em] text-forest/80 uppercase">
+          Polymer chemistry · Materials innovation
+        </p>
+        <h1 className="mt-5 font-serif text-6xl leading-[0.95] tracking-tight text-forest sm:text-7xl">
+          Tiziana Fuoco
+        </h1>
+        <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-start">
+          <Image
+            src="/tiziana-fuoco.png"
+            alt="Tiziana Fuoco"
+            width={263}
+            height={335}
+            priority
+            className="h-auto w-36 shrink-0 sm:w-40"
+          />
+          <div>
+            <p className="font-serif text-2xl leading-snug text-ink">
+              Welcome to my professional blog and profile.
+            </p>
+            <p className="mt-4 text-lg leading-8 text-ink/90">
+              I&apos;m a chemist and PhD working at the intersection of polymer science, plastics and material
+              performance. I explore practical ways to make commercial materials work better while reducing
+              their environmental impact.
+            </p>
+            <ul className="mt-6 flex flex-wrap gap-2">
+              {["Polymer science", "Industrial applications", "Circular materials"].map((tag) => (
+                <li key={tag} className="border border-line px-3 py-1 text-sm text-muted">
+                  {tag}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </header>
+      <Suspense fallback={<p className="mt-12 text-sm text-muted">Loading…</p>}>
+        <ProfileAccess searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function ProfileAccess({
+  searchParams,
+}: {
+  searchParams: PageProps<"/">["searchParams"];
+}) {
+  await connection();
+  const [visitor, query] = await Promise.all([
+    getVisitor().catch(() => null),
+    searchParams,
+  ]);
+
+  if (visitor) {
+    return (
+      <section className="mt-16">
+        <div className="flex items-baseline justify-between gap-4 border-t border-line pt-8">
+          <h2 className="font-serif text-3xl">Notes</h2>
+          <form action={signOut}>
+            <button type="submit" className="text-sm text-muted underline-offset-4 hover:underline">
+              Sign out
+            </button>
+          </form>
         </div>
-      </main>
-    </div>
+        <div className="mt-10 space-y-12">
+          {articles.map((article) => (
+            <article key={article.title}>
+              <h3 className="font-serif text-2xl">{article.title}</h3>
+              {article.body.split("\n\n").map((paragraph) => (
+                <p key={paragraph.slice(0, 24)} className="mt-4 leading-7 text-ink/90">
+                  {paragraph}
+                </p>
+              ))}
+            </article>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="mt-12 border-t border-line pt-8">
+      <ConnectForm notice={typeof query.notice === "string" ? query.notice : undefined} />
+    </section>
   );
 }
