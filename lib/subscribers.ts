@@ -3,11 +3,11 @@
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { issueLoginLink } from "@/lib/access";
+import { consumeLoginToken, issueLoginLink } from "@/lib/access";
 import { prisma } from "@/lib/db";
 import { sendAcceptanceEmail, sendApprovalRequest } from "@/lib/email";
 import { parseInterest } from "@/lib/interest";
-import { clearAdminSession, clearVisitorSession, requireAdmin, setAdminSession } from "@/lib/session";
+import { clearAdminSession, clearVisitorSession, requireAdmin, setAdminSession, setVisitorSession } from "@/lib/session";
 import { hashToken, loginExpiry, newToken, safeEqual } from "@/lib/tokens";
 
 export type ConnectState =
@@ -129,6 +129,14 @@ async function respondToExisting(
   }
 
   return { kind: "login_sent" };
+}
+
+export async function signInWithToken(formData: FormData) {
+  const token = String(formData.get("token") ?? "");
+  const subscriber = token ? await consumeLoginToken(token) : null;
+  if (!subscriber) redirect("/?notice=invalid");
+  await setVisitorSession(subscriber.id);
+  redirect("/");
 }
 
 export async function signOut() {
