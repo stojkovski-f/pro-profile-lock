@@ -7,7 +7,14 @@ import { consumeLoginToken, issueLoginLink } from "@/lib/access";
 import { prisma } from "@/lib/db";
 import { sendAcceptanceEmail, sendApprovalRequest } from "@/lib/email";
 import { parseInterest } from "@/lib/interest";
-import { clearAdminSession, clearVisitorSession, requireAdmin, setAdminSession, setVisitorSession } from "@/lib/session";
+import {
+  clearAdminSession,
+  clearVisitorSession,
+  requireAdmin,
+  sessionSecretReady,
+  setAdminSession,
+  setVisitorSession,
+} from "@/lib/session";
 import { hashToken, loginExpiry, newToken, safeEqual } from "@/lib/tokens";
 
 export type ConnectState =
@@ -133,7 +140,12 @@ async function respondToExisting(
 
 export async function signInWithToken(formData: FormData) {
   const token = String(formData.get("token") ?? "");
-  const subscriber = token ? await consumeLoginToken(token) : null;
+  if (!token) redirect("/?notice=invalid");
+  if (!sessionSecretReady()) {
+    redirect(`/auth/verify?token=${encodeURIComponent(token)}&error=config`);
+  }
+
+  const subscriber = await consumeLoginToken(token);
   if (!subscriber) redirect("/?notice=invalid");
   await setVisitorSession(subscriber.id);
   redirect("/");

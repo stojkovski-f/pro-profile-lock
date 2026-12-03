@@ -16,6 +16,7 @@ export default function VerifyPage({ searchParams }: PageProps<"/auth/verify">) 
 async function VerifyPrompt({ searchParams }: { searchParams: PageProps<"/auth/verify">["searchParams"] }) {
   const query = await searchParams;
   const token = typeof query.token === "string" ? query.token : "";
+  const misconfigured = query.error === "config";
 
   return (
     <main className="mx-auto flex min-h-full w-full max-w-xl flex-1 flex-col justify-center px-6 py-24">
@@ -25,6 +26,11 @@ async function VerifyPrompt({ searchParams }: { searchParams: PageProps<"/auth/v
           <p className="mt-6 text-sm leading-6 text-muted">
             This sign-in link is ready. Continue to view Tiziana Fuoco’s profile.
           </p>
+          {misconfigured ? (
+            <p className="mt-4 text-sm text-accent" role="alert">
+              Sign-in is not configured yet. The session secret is missing.
+            </p>
+          ) : null}
           <form action={signInWithToken} className="mt-8">
             <input type="hidden" name="token" value={token} />
             <button

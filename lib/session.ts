@@ -33,6 +33,10 @@ async function sign(payload: Record<string, string>, expiration: string) {
     .sign(secret());
 }
 
+export function sessionSecretReady() {
+  return Boolean(process.env.SESSION_SECRET?.trim());
+}
+
 export async function setVisitorSession(subscriberId: string) {
   const token = await sign({ sub: subscriberId, role: "visitor" }, "30d");
   const jar = await cookies();

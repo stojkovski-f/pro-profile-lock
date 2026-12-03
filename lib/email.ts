@@ -63,7 +63,7 @@ export async function sendAcceptanceEmail(email: string, loginToken: string) {
     "",
     link,
     "",
-    "The link expires in 24 hours. If it expires, enter your email on the profile to request a new one.",
+    "The link expires in 24 hours. If it expires, just visit her website to request a new one.",
   ].join("\n");
 
   await send(email, "Tiziana has accepted your connection", text);
