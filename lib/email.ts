@@ -11,7 +11,13 @@ function required(name: string) {
 }
 
 function appUrl() {
-  return required("APP_URL").replace(/\/$/, "");
+  const configured = process.env.APP_URL?.trim();
+  const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() || process.env.VERCEL_URL?.trim();
+  const url = configured || (vercelHost ? `https://${vercelHost}` : "");
+  if (!url) {
+    throw new Error("APP_URL is not set.");
+  }
+  return url.replace(/\/$/, "");
 }
 
 async function send(to: string, subject: string, text: string) {
