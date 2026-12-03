@@ -1,18 +1,30 @@
--- CreateTable
-CREATE TABLE `Subscriber` (
-    `id` VARCHAR(191) NOT NULL,
-    `email` VARCHAR(191) NOT NULL,
-    `name` VARCHAR(191) NULL,
-    `interest` ENUM('plastic_in_industry', 'science', 'recruiter', 'industry_manager') NULL,
-    `status` ENUM('blocked', 'allowed') NOT NULL DEFAULT 'blocked',
-    `approvalTokenHash` VARCHAR(191) NOT NULL,
-    `loginTokenHash` VARCHAR(191) NULL,
-    `loginTokenExpiresAt` DATETIME(3) NULL,
-    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    `updatedAt` DATETIME(3) NOT NULL,
+-- CreateEnum
+CREATE TYPE "Status" AS ENUM ('blocked', 'allowed');
 
-    UNIQUE INDEX `Subscriber_email_key`(`email`),
-    UNIQUE INDEX `Subscriber_approvalTokenHash_key`(`approvalTokenHash`),
-    UNIQUE INDEX `Subscriber_loginTokenHash_key`(`loginTokenHash`),
-    PRIMARY KEY (`id`)
-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-- CreateEnum
+CREATE TYPE "Interest" AS ENUM ('plastic_in_industry', 'science', 'recruiter', 'industry_manager');
+
+-- CreateTable
+CREATE TABLE "Subscriber" (
+    "id" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "name" TEXT,
+    "interest" "Interest",
+    "status" "Status" NOT NULL DEFAULT 'blocked',
+    "approvalTokenHash" TEXT NOT NULL,
+    "loginTokenHash" TEXT,
+    "loginTokenExpiresAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "Subscriber_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Subscriber_email_key" ON "Subscriber"("email");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Subscriber_approvalTokenHash_key" ON "Subscriber"("approvalTokenHash");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Subscriber_loginTokenHash_key" ON "Subscriber"("loginTokenHash");

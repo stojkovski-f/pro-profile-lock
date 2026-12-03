@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("PROLOCK_DATABASE_URL_POOLED")
+  directUrl = env("PROLOCK_DATABASE_URL")
 }
 
 model Subscriber {
