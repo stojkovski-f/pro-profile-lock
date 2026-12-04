@@ -1,7 +1,9 @@
 import { Suspense } from "react";
+import Image from "next/image";
 import { connection } from "next/server";
 import { ConnectForm } from "@/components/ConnectForm";
 import { ProfileLibrary } from "@/components/ProfileLibrary";
+import { getNotes } from "@/lib/notes";
 import { getResume } from "@/lib/resume";
 import { getVisitor } from "@/lib/session";
 import { getSummary, type ProfileSummaryContent } from "@/lib/summary";
@@ -28,17 +30,18 @@ async function HomeContent({
     getSummary(),
   ]);
 
-  const resume = visitor ? await getResume() : null;
+  const library = visitor ? await Promise.all([getResume(), getNotes()]) : null;
 
   return (
     <>
       <Header summary={summary} />
-      {resume ? (
+      {library ? (
         <ProfileLibrary
           tab={typeof query.tab === "string" ? query.tab : "resume"}
           note={typeof query.note === "string" ? query.note : undefined}
-          experience={resume.experience}
-          education={resume.education}
+          experience={library[0].experience}
+          education={library[0].education}
+          notes={library[1]}
         />
       ) : (
         <section className="mt-12 border-t border-line pt-8">
@@ -58,16 +61,28 @@ function Header({ summary }: { summary: ProfileSummaryContent }) {
       </h1>
       <div className="mt-8">
         <p className="font-serif text-2xl leading-snug text-ink">{summary.welcome}</p>
-        <p className="mt-4 text-lg leading-8 text-ink/90">{summary.summary}</p>
-        {summary.keywords.length > 0 ? (
-          <ul className="mt-6 flex flex-wrap gap-2">
-            {summary.keywords.map((tag, index) => (
-              <li key={`${tag}-${index}`} className="border border-line px-3 py-1 text-sm text-muted">
-                {tag}
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-start">
+          <Image
+            src="/tiziana-fuoco.png"
+            alt={summary.name}
+            width={548}
+            height={691}
+            priority
+            className="h-auto w-36 shrink-0 sm:w-40"
+          />
+          <div>
+            <p className="text-lg leading-8 text-ink/90">{summary.summary}</p>
+            {summary.keywords.length > 0 ? (
+              <ul className="mt-6 flex flex-wrap gap-2">
+                {summary.keywords.map((tag, index) => (
+                  <li key={`${tag}-${index}`} className="border border-line px-3 py-1 text-sm text-muted">
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        </div>
       </div>
     </header>
   );

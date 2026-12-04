@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { articles } from "@/content/articles";
+import type { NoteItem } from "@/lib/notes";
 import type { ResumeItem } from "@/lib/resume";
 import { signOut } from "@/lib/subscribers";
 import { ScrollToProfile } from "@/components/ScrollToProfile";
@@ -26,14 +26,15 @@ export function ProfileLibrary({
   note,
   experience,
   education,
+  notes,
 }: {
   tab: string;
   note?: string;
   experience: ResumeItem[];
   education: ResumeItem[];
+  notes: NoteItem[];
 }) {
   const active: TabId = tabs.some((item) => item.id === tab) ? (tab as TabId) : "resume";
-  const notes = [...articles].sort((a, b) => b.date.localeCompare(a.date));
   const selected = active === "notes" && note ? notes.find((item) => item.slug === note) : undefined;
 
   return (
@@ -106,8 +107,8 @@ function Notes({
   selected,
   missing,
 }: {
-  notes: typeof articles[number][];
-  selected?: (typeof articles)[number];
+  notes: NoteItem[];
+  selected?: NoteItem;
   missing: boolean;
 }) {
   if (selected) {
@@ -118,11 +119,15 @@ function Notes({
         </Link>
         <p className="mt-6 text-xs tracking-[0.14em] text-muted uppercase">{formatDate(selected.date)}</p>
         <h2 className="mt-2 font-serif text-3xl">{selected.title}</h2>
-        {selected.body.split("\n\n").map((paragraph) => (
-          <p key={paragraph.slice(0, 24)} className="mt-4 leading-7 text-ink/90">
-            {paragraph}
-          </p>
-        ))}
+        {selected.body
+          .split(/\n\s*\n/)
+          .map((paragraph) => paragraph.trim())
+          .filter(Boolean)
+          .map((paragraph) => (
+            <p key={paragraph.slice(0, 48)} className="mt-4 leading-7 text-ink/90">
+              {paragraph}
+            </p>
+          ))}
       </article>
     );
   }

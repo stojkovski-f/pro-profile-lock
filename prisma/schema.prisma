@@ -48,6 +48,16 @@ model ProfileSummary {
   updatedAt DateTime @updatedAt
 }
 
+model Note {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  date      String
+  title     String
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model ResumeEntry {
   id        String     @id @default(cuid())
   kind      ResumeKind
