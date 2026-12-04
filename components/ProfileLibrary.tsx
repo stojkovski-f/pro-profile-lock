@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { articles } from "@/content/articles";
-import { education, experience } from "@/content/resume";
+import type { ResumeItem } from "@/lib/resume";
 import { signOut } from "@/lib/subscribers";
 import { ScrollToProfile } from "@/components/ScrollToProfile";
 
@@ -21,7 +21,17 @@ function formatDate(iso: string) {
   }).format(new Date(`${iso}T00:00:00Z`));
 }
 
-export function ProfileLibrary({ tab, note }: { tab: string; note?: string }) {
+export function ProfileLibrary({
+  tab,
+  note,
+  experience,
+  education,
+}: {
+  tab: string;
+  note?: string;
+  experience: ResumeItem[];
+  education: ResumeItem[];
+}) {
   const active: TabId = tabs.some((item) => item.id === tab) ? (tab as TabId) : "resume";
   const notes = [...articles].sort((a, b) => b.date.localeCompare(a.date));
   const selected = active === "notes" && note ? notes.find((item) => item.slug === note) : undefined;
@@ -55,24 +65,24 @@ export function ProfileLibrary({ tab, note }: { tab: string; note?: string }) {
         </form>
       </div>
 
-      {active === "resume" ? <Resume /> : null}
+      {active === "resume" ? <Resume experience={experience} education={education} /> : null}
       {active === "notes" ? <Notes notes={notes} selected={selected} missing={Boolean(note) && !selected} /> : null}
       {active === "documents" ? <Documents /> : null}
     </section>
   );
 }
 
-function Resume() {
+function Resume({ experience, education }: { experience: ResumeItem[]; education: ResumeItem[] }) {
   return (
     <div className="mt-10">
       <h2 className="font-serif text-3xl">Experience</h2>
       <ol className="mt-6 border-l border-line">
         {experience.map((item) => (
-          <li key={item.years} className="relative pb-8 pl-6 last:pb-0">
+          <li key={item.id} className="relative pb-8 pl-6 last:pb-0">
             <span className="absolute top-1.5 -left-1 h-2 w-2 rounded-full bg-accent" />
             <p className="text-xs tracking-[0.14em] text-muted uppercase">{item.years}</p>
             <h3 className="mt-1 font-serif text-xl">{item.title}</h3>
-            <p className="mt-2 text-sm leading-6 text-ink/85">{item.detail}</p>
+            {item.detail ? <p className="mt-2 text-sm leading-6 text-ink/85">{item.detail}</p> : null}
           </li>
         ))}
       </ol>
@@ -80,10 +90,10 @@ function Resume() {
       <h2 className="mt-12 font-serif text-3xl">Education</h2>
       <ol className="mt-6 space-y-6">
         {education.map((item) => (
-          <li key={item.years}>
+          <li key={item.id}>
             <p className="text-xs tracking-[0.14em] text-muted uppercase">{item.years}</p>
             <h3 className="mt-1 font-serif text-xl">{item.title}</h3>
-            <p className="mt-2 text-sm leading-6 text-ink/85">{item.detail}</p>
+            {item.detail ? <p className="mt-2 text-sm leading-6 text-ink/85">{item.detail}</p> : null}
           </li>
         ))}
       </ol>

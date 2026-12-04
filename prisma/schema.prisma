@@ -32,3 +32,31 @@ enum Interest {
   recruiter
   industry_manager
 }
+
+enum ResumeKind {
+  experience
+  education
+}
+
+model ProfileSummary {
+  id        String   @id
+  eyebrow   String
+  name      String
+  welcome   String
+  summary   String
+  keywords  String[]
+  updatedAt DateTime @updatedAt
+}
+
+model ResumeEntry {
+  id        String     @id @default(cuid())
+  kind      ResumeKind
+  years     String
+  title     String
+  detail    String     @default("")
+  position  Int
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([kind, position])
+}

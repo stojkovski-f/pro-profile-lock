@@ -184,10 +184,12 @@ export async function updateSubscriber(
   }
 
   let name: string | null;
+  let interest: ReturnType<typeof parseInterest>;
   try {
     name = parseName(formData.get("name"));
+    interest = parseInterest(formData.get("interest"));
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "Check the name and try again." };
+    return { error: error instanceof Error ? error.message : "Check the name and interest and try again." };
   }
 
   const current = await prisma.subscriber.findUnique({ where: { id } });
@@ -198,6 +200,7 @@ export async function updateSubscriber(
       where: { id },
       data: {
         name,
+        interest,
         status: "blocked",
         loginTokenHash: null,
         loginTokenExpiresAt: null,
@@ -213,6 +216,7 @@ export async function updateSubscriber(
       where: { id },
       data: {
         name,
+        interest,
         status: "allowed",
         loginTokenHash: hashToken(token),
         loginTokenExpiresAt: loginExpiry(),
@@ -233,7 +237,7 @@ export async function updateSubscriber(
     return { ok: true };
   }
 
-  await prisma.subscriber.update({ where: { id }, data: { name } });
+  await prisma.subscriber.update({ where: { id }, data: { name, interest } });
   revalidatePath("/admin");
   return { ok: true };
 }
