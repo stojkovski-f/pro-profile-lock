@@ -14,7 +14,7 @@ const newsreader = Newsreader({
 
 export const metadata: Metadata = {
   title: "Tiziana Fuoco",
-  description: "Chemist and PhD working on polymers, plastics, commercial use, and lower environmental impact.",
+  description: "Professional profile coming soon.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
