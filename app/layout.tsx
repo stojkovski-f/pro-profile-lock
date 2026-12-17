@@ -12,9 +12,15 @@ const newsreader = Newsreader({
   variable: "--font-newsreader",
 });
 
+const description = "This is the official website of Tiziana Fuoco. Under development, check back soon!";
+
 export const metadata: Metadata = {
   title: "Tiziana Fuoco",
-  description: "Professional profile coming soon.",
+  description,
+  openGraph: {
+    title: "Tiziana Fuoco",
+    description,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
